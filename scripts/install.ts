@@ -7,8 +7,8 @@
 // The RPC is --rpc, else PKC_RPC_SSH_HOST (ssh tunnel) or PKC_RPC_URL from .env, else ws://localhost:9138.
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
-import { loadConfig } from "../src/config.js";
-import { BOT_FLAIR, describeChallenge, runInstall, type DecideBotFlair, type DecideChallenge, type InstallPkc } from "../src/install/run.js";
+import { loadConfig, parseBotName } from "../src/config.js";
+import { BOT_FLAIR, describeChallenge, runInstall, type DecideBotFlair, type DecideChallenge } from "../src/install/run.js";
 import { connectPkc } from "../src/pkc.js";
 
 const { values } = parseArgs({
@@ -78,7 +78,7 @@ async function main() {
     const config = loadConfig();
     if (!values.community) throw new Error("--community <address> is required");
     if (values["ask-all"] && values["exempt-all"]) throw new Error("--ask-all and --exempt-all cannot be combined");
-    const botName = values["bot-name"] ?? config.botName;
+    const botName = parseBotName(values["bot-name"] ?? config.botName);
     const asking = !values.uninstall && !values["exempt-all"];
     if (asking && !process.stdin.isTTY) throw new Error("the install script asks about each challenge; run it in a terminal, or pass --exempt-all");
     const owner = asking ? askOwner(botName) : undefined;
@@ -88,7 +88,7 @@ async function main() {
         // pkc.communities (the communities this node hosts) arrives shortly after connecting
         if (pkc.communities.length === 0)
             await Promise.race([new Promise((resolve) => pkc.once("communitieschange", resolve)), new Promise((resolve) => setTimeout(resolve, 10_000))]);
-        const report = await runInstall(pkc as unknown as InstallPkc, {
+        const report = await runInstall(pkc, {
             address: values.community,
             botName,
             decide: owner?.decide,

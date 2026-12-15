@@ -11,7 +11,7 @@ describe("isBotExcludeItem", () => {
     it("rejects items that do not reliably exempt the bot's replies", () => {
         expect(isBotExcludeItem({ publicKeys: ["12D3KooWabc"] }, BOT)).toBe(false);
         expect(isBotExcludeItem({ names: ["other.bso"] }, BOT)).toBe(false);
-        // pkc-js matches names as exact strings: another case or the .eth spelling does not exempt the bot
+        // pkc-js matches names as exact strings: another case or a separate .eth name does not exempt the bot
         expect(isBotExcludeItem({ names: ["AskWise.bso"] }, BOT)).toBe(false);
         expect(isBotExcludeItem({ names: ["askwise.eth"] }, BOT)).toBe(false);
         expect(isBotExcludeItem({ names: [BOT], postScore: 10 }, BOT)).toBe(false);
@@ -62,8 +62,8 @@ describe("removeBotExclude", () => {
     });
 
     it("keeps other names in a shared item", () => {
-        const { challenges } = removeBotExclude([{ exclude: [{ names: ["friend.eth", BOT] }] }], BOT);
-        expect(challenges[0].exclude).toEqual([{ names: ["friend.eth"] }]);
+        const { challenges } = removeBotExclude([{ exclude: [{ names: ["friend.bso", BOT] }] }], BOT);
+        expect(challenges[0].exclude).toEqual([{ names: ["friend.bso"] }]);
     });
 });
 
@@ -81,7 +81,7 @@ describe("diagnoseInstall", () => {
         expect(installed).toBe(false);
         expect(problems).toEqual([
             "challenge #1 (text/plain): it neither exempts nor checks askwise.bso: the owner has not decided on it",
-            'challenge #2 (url/iframe): its exclude names "askwise.eth", but it must be exactly "askwise.bso" (pkc-js compares names exactly)',
+            "challenge #2 (url/iframe): it neither exempts nor checks askwise.bso: the owner has not decided on it",
             'challenge #3: its exclude names "AskWise.bso", but it must be exactly "askwise.bso" (pkc-js compares names exactly)',
             "challenge #4: its exclude for askwise.bso also requires postScore, so it does not always apply",
             "challenge #5: its exclude for askwise.bso does not cover replies (publicationType.reply)"

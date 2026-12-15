@@ -55,7 +55,7 @@ function fakeNode(
     };
     const opened: string[] = [];
     const pkc: InstallPkc = {
-        communities: options.hosted ?? [ADDRESS],
+        communities: (options.hosted ?? [ADDRESS]).map((address) => ({ address, publicKey: address === ADDRESS ? PUBLIC_KEY : address })),
         createCommunity: async ({ address }) => {
             opened.push(address);
             return community;
@@ -113,16 +113,16 @@ describe("runInstall: finds the hosted community by name or public key", () => {
     });
 
     it("given its public key while the node lists it by name", async () => {
-        const { pkc, opened } = fakeNode([{ name: "text-math" }], { hosted: [ADDRESS] });
+        const { pkc, opened } = fakeNode([{ name: "text-math" }], { hosted: [ADDRESS], unresolvable: true });
         const report = await runInstall(pkc, { address: PUBLIC_KEY, botName: BOT, exemptAll: true });
-        expect(opened).toEqual([ADDRESS]);
+        expect(opened).toEqual([PUBLIC_KEY]);
         expect(report.saved).toBe(true);
     });
 
     it("given the identifier the node lists, without resolving anything", async () => {
         const { pkc, opened } = fakeNode([{ name: "text-math" }], { unresolvable: true });
         await install(pkc);
-        expect(opened).toEqual([ADDRESS]);
+        expect(opened).toEqual([PUBLIC_KEY]);
     });
 });
 

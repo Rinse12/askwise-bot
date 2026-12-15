@@ -109,7 +109,7 @@ export const SCENARIOS: Scenario[] = [
         roundTrips: false
     },
     {
-        name: "the bot misspelled as .eth",
+        name: "a separate .eth name with the same label",
         challenges: [{ name: "text-math", exclude: [{ names: ["askwise.eth"] }] }],
         changes: [0],
         roundTrips: true

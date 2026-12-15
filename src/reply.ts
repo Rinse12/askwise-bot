@@ -30,9 +30,9 @@ export async function publishReply(pkc: PkcInstance, signer: BotSigner, author: 
         };
         const timeout = setTimeout(() => finish(new Error(`publishing reply to ${target.parentCid} timed out`)), PUBLISH_TIMEOUT_MS);
 
-        comment.on("challenge", (challenge: { challenges?: { type?: string }[] }) => {
-            const types = challenge.challenges?.map((c) => c.type).join(", ");
-            finish(new ChallengedError(`${target.communityAddress} challenged the bot (${types ?? "unknown"}): a challenge that is not exempted asked a question the bot cannot answer. Run the install script again with --ask-all and exempt it`));
+        comment.on("challenge", (challenge) => {
+            const types = Object.values(challenge.challenges).map((c) => c.type).join(", ");
+            finish(new ChallengedError(`${target.communityAddress} challenged the bot (${types || "unknown"}): a challenge that is not exempted asked a question the bot cannot answer. Run the install script again with --ask-all and exempt it`));
         });
         comment.on("challengeverification", (verification: { challengeSuccess: boolean; reason?: string; challengeErrors?: Record<string, string>; commentUpdate?: { cid?: string } }) => {
             if (verification.challengeSuccess) {

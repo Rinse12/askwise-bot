@@ -47,7 +47,7 @@ The bot can be wrong. Treat its answers like any other reply.
 - **Excludes are public**, so the bot checks for itself that a community installed it. If an owner adds a challenge later and hasn't decided on it, the bot notices, stops answering there, and resumes once the install script is re-run.
 - **Registering:** after installing, anyone posts the community address in the registry community.
   - The poster's role doesn't matter: only the owner can set the challenge excludes, so they are the owner's consent. The bot checks that every challenge has a decision, then replies ✅ (listing the challenges that still check its replies) and starts watching.
-  - Otherwise it replies ❌ with what is wrong and how to fix it: no address in the post, community unreachable, or which challenge has no decision (including a `.eth` or differently-cased spelling of the name).
+  - Otherwise it replies ❌ and explains how to fix a missing address, an unreachable community or a challenge that still needs a decision. Excludes must use the exact bot name. Neither `askwise.eth` nor `AskWise.bso` exempts `askwise.bso`.
 - **Mentions** are found by walking whatever page sorts the community publishes. No particular sort (`new`, `hot`, …) is assumed. Pages are content-addressed, so already-walked pages are never fetched twice.
 
 ## Install @askwise in your community
@@ -94,8 +94,8 @@ BOT_NAME=yourbot.bso npm run install-bot -- --community <address>
 
 ### 1. Requirements
 
-- A machine that stays online, with Node.js 22+ (nvm recommended).
-- A [bitsocial-cli](https://github.com/bitsocialnet/bitsocial-cli) daemon for the bot to read and publish through. It does not need to host any community except the registry.
+- A machine that stays online, with Node.js 22.19.0 or later (nvm recommended).
+- A [bitsocial-cli](https://github.com/bitsocialnet/bitsocial-cli) daemon with [BSIP-13](https://bsips.bitsocial.net/bsip-13) name resolution for the bot to read and publish through. It does not need to host any community except the registry.
 
   ```sh
   npm install -g @bitsocial/bitsocial-cli
@@ -109,7 +109,7 @@ BOT_NAME=yourbot.bso npm run install-bot -- --community <address>
 - One of:
   - an Anthropic API key (`ANTHROPIC_API_KEY`, or `ant auth login`), billed per token;
   - [Claude Code](https://code.claude.com) logged in with your Claude subscription (`LLM_PROVIDER=claude-code`), **for private testing only**. Anthropic doesn't allow routing other people's requests through Free, Pro or Max plan credentials ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance.md)). A public bot needs an API key.
-- Your own `.bso` name, e.g. `yourbot.bso`. `.bso` is the protocol's name system and it sits on ENS: to get `yourbot.bso`, register `yourbot.eth` at [app.ens.domains](https://app.ens.domains) with an Ethereum wallet. You set the record on the `.eth` side (step 3), but everywhere in Bitsocial, including `BOT_NAME` and the communities' excludes, you write it as `yourbot.bso`.
+- Your own `.bso` name, e.g. `yourbot.bso`. [Register it on Ethereum](https://chain.bitsocial.net/names/) with your wallet. Use the same name in `BOT_NAME` and the community challenge excludes.
   - pkc-js compares exclude names as exact strings, so always use the same lowercase `.bso` spelling.
 
 ### 2. Install the bot
@@ -127,9 +127,9 @@ npm run create-signer
 ```
 
 - This needs no running node. It writes `data/bot-signer.json` (the private key, readable only by you) and prints an address like `12D3KooW...`.
-- In the ENS app, from the wallet that owns `yourbot.eth`, add a text record:
-  - key `bitsocial`
-  - value: the `12D3KooW...` address
+- Use the wallet that owns `yourbot.bso` to [edit its text record in the .bso registry](https://chain.bitsocial.net/names/). Set these fields.
+  - **Key** — `bitsocial`
+  - **Value** — the `12D3KooW...` address
 
   That is what makes `yourbot.bso` resolve to the bot's key.
 - Back up `data/bot-signer.json`. If the key ever leaks, run `create-signer` again (after moving the old file away) and re-point the name. Communities don't have to change anything, because they exempt the name, not the key.

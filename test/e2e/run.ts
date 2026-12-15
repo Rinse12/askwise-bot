@@ -104,7 +104,7 @@ try {
     await community.edit({ roles: { [owner.address]: { role: "owner" } }, features: { authorFlairs: true }, flairs: { author: [BOT_FLAIR] } });
     await community.start();
     const answer = (community.settings!.challenges![0].options as Record<string, string>).answer;
-    const answers = { challengeRequest: { challengeAnswers: [answer] } };
+    const answers = { challengeRequest: { challengeAnswers: { 0: answer } } };
 
     const registry = await pkc.createCommunity({ title: "e2e registry" });
     await registry.edit({ settings: { ...registry.settings!, challenges: [] } });
@@ -147,7 +147,7 @@ try {
     await notInstalled.start();
     await until("second community published", async () => notInstalled.updatedAt);
     const notInstalledPost = await publish(pkc, { communityAddress: registry.address, title: "register", content: notInstalled.address, signer: owner });
-    const noAddressPost = await publish(pkc, { communityAddress: registry.address, title: "please add my community", content: "thanks!", signer: owner });
+    const noAddressPost = await publish(pkc, { communityAddress: registry.address, title: "please add news.eth", content: "thanks!", signer: owner });
     const againPost = await publish(pkc, { communityAddress: registry.address, title: "register", content: community.address, signer: owner });
     await until("error registrations answered", () => [notInstalledPost, noAddressPost, againPost].every((cid) => db.getMention(cid)?.status === "replied"));
     const answerOf = async (cid: string) => (await pkc.getComment({ cid: db.getMention(cid)!.reply_cid! })).content ?? "";
@@ -164,7 +164,7 @@ try {
     const mentionPost = await publish(pkc, { communityAddress: community.address, title: "@askwise is the moon cheese?", content: "asking for a friend", signer: user, ...answers });
     const plainReply = await publish(pkc, { communityAddress: community.address, parentCid: mentionPost, postCid: mentionPost, content: "it is not", signer: owner, ...answers });
     const mentionReply = await publish(pkc, { communityAddress: community.address, parentCid: plainReply, postCid: mentionPost, content: "u/askwise.bso is this true?", signer: user, ...answers });
-    const quietPost = await publish(pkc, { communityAddress: community.address, title: "no mention here", content: "hi", signer: user, ...answers });
+    const quietPost = await publish(pkc, { communityAddress: community.address, title: "@askwise.eth is a different name", content: "hi", signer: user, ...answers });
 
     await until("both mentions answered", () => db.getMention(mentionPost)?.status === "replied" && db.getMention(mentionReply)?.status === "replied");
     assert.equal(db.getMention(plainReply), undefined);
@@ -226,7 +226,7 @@ try {
                 { challenges: [0] }
             ]
         },
-        { name: "blacklist", options: { addresses: "spammer.bso" }, exclude: [{ names: ["askwise.eth"] }, { names: ["AskWise.bso"] }] },
+        { name: "blacklist", options: { addresses: "spammer.bso" }, exclude: [{ names: ["askwise.eth"] }] },
         { name: "question", options: { question: "second?", answer: "yes" }, exclude: [{ names: [BOT_NAME], postScore: 10 }, { names: [BOT_NAME], publicationType: { post: true } }] },
         { name: "question", options: { question: "third?", answer: "yes" }, exclude: [{ names: ["friend.bso", BOT_NAME] }] }
     ];
@@ -250,7 +250,7 @@ try {
         title: "matrix post",
         content: "hi",
         signer: owner,
-        challengeRequest: { challengeAnswers: ["hunter2", "", "", "yes", "yes"] }
+        challengeRequest: { challengeAnswers: { 0: "hunter2", 3: "yes", 4: "yes" } }
     });
     const matrixTarget = { communityAddress: matrix.address, parentCid: matrixPost, postCid: matrixPost };
     await publishReply(pkc, botSigner, { name: BOT_NAME }, matrixTarget, "bot reply, no challenge");
@@ -261,7 +261,7 @@ try {
     const uninstalled = await saved();
     assert.deepEqual(uninstalled.slice(0, 3), before.slice(0, 3), "uninstall restores challenges that did not exempt the bot before");
     assert.deepEqual(undecidedChallenges(uninstalled, BOT_NAME), [0, 1, 2, 3, 4]);
-    assert.deepEqual(uninstalled[2].exclude, [{ names: ["askwise.eth"] }, { names: ["AskWise.bso"] }], "other spellings are left to the owner");
+    assert.deepEqual(uninstalled[2].exclude, [{ names: ["askwise.eth"] }], "the unrelated .eth name is left to the owner");
     assert.deepEqual(uninstalled[4].exclude, [{ names: ["friend.bso"] }], "shared names keep the other entries");
     assert.equal(uninstalled[3].exclude, undefined, "items that only named the bot are removed with their conditions");
 

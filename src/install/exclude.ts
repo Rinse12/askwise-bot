@@ -39,8 +39,7 @@ export const isBotMarkerItem = (item: ChallengeExclude, botName: string): boolea
     !Object.values(item.publicationType).some(Boolean) &&
     Object.keys(item).every((key) => key === "names" || key === "publicationType" || item[key] === undefined);
 
-// pkc-js compares exclude names to the publication's author.name as exact strings, so neither case nor the
-// .bso/.eth spelling may differ from the name the bot publishes with.
+// pkc-js compares exclude names to the publication's author.name exactly, including case.
 //
 // An exclude item exempts the bot's replies only if it names the bot and adds no other condition
 // (other than limiting it to replies). Within one item every field must match, so e.g.
@@ -131,14 +130,12 @@ export function removeBotExclude<T extends ChallengeWithExclude>(challenges: T[]
     return { challenges: updated, changed, unchanged };
 }
 
-const sameNameLoosely = (a: string, b: string) => a.toLowerCase().replace(/\.eth$/, ".bso") === b.toLowerCase().replace(/\.eth$/, ".bso");
-
 // Why a challenge does not exempt the bot, in words an owner can act on; undefined when it does.
 export function diagnoseChallenge(challenge: ChallengeWithExclude, botName: string): string | undefined {
     if (isDecided(challenge, botName)) return undefined;
     const items = challenge.exclude ?? [];
     for (const item of items) {
-        const misspelled = item.names?.find((name) => name !== botName && sameNameLoosely(name, botName));
+        const misspelled = item.names?.find((name) => name !== botName && name.toLowerCase() === botName.toLowerCase());
         if (misspelled) return `its exclude names "${misspelled}", but it must be exactly "${botName}" (pkc-js compares names exactly)`;
     }
     for (const item of items) {

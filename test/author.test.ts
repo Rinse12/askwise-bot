@@ -24,7 +24,7 @@ describe("buildBotAuthor", () => {
     it("always uses the configured name and chains previousCommentCid", () => {
         expect(buildBotAuthor(config, db, {}, undefined)).toEqual({ name: "askwise.bso", displayName: "AskWise" });
         db.setState(PREVIOUS_COMMENT_CID_KEY, "QmPrevious");
-        expect(buildBotAuthor(config, db, { displayName: "Custom", name: "evil.eth" } as never, botFlair)).toEqual({
+        expect(buildBotAuthor(config, db, { displayName: "Custom", name: "evil.bso" } as never, botFlair)).toEqual({
             name: "askwise.bso",
             displayName: "Custom",
             flairs: [botFlair],
