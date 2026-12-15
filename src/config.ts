@@ -76,6 +76,12 @@ const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
 const PROVIDERS = ["anthropic-api", "claude-code"] as const;
 
+export function parseBotName(value: string): string {
+    const name = value.toLowerCase();
+    if (!/^[^.\s]+(?:\.[^.\s]+)*\.bso$/.test(name)) throw new Error("The bot needs a .bso name, e.g. askwise.bso");
+    return name;
+}
+
 export function loadConfig(env?: NodeJS.ProcessEnv): Config {
     if (!env) {
         loadEnvFile();
@@ -89,7 +95,7 @@ export function loadConfig(env?: NodeJS.ProcessEnv): Config {
         pkcRpcUrl: env.PKC_RPC_URL || "ws://localhost:9138",
         pkcRpcSshHost: env.PKC_RPC_SSH_HOST || undefined,
         pkcRpcSshRemote: env.PKC_RPC_SSH_REMOTE || "127.0.0.1:9138",
-        botName: (env.BOT_NAME || "askwise.bso").toLowerCase(),
+        botName: parseBotName(env.BOT_NAME || "askwise.bso"),
         botDisplayName: env.BOT_DISPLAY_NAME || "AskWise",
         registryAddress: env.REGISTRY_ADDRESS || undefined,
         dataDir: path.resolve(env.DATA_DIR || "data"),

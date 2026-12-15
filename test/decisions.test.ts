@@ -91,7 +91,7 @@ function fakeNode(challenges: ChallengeWithExclude[]) {
             node.settings = structuredClone(settings) as typeof node.settings;
         }
     };
-    const pkc: InstallPkc = { communities: ["memes.bso"], createCommunity: async () => community, getCommunity: async () => ({ address: "memes.bso" }) };
+    const pkc: InstallPkc = { communities: [{ address: "memes.bso", publicKey: "12D3KooWabc" }], createCommunity: async () => community, getCommunity: async () => ({ address: "memes.bso" }) };
     return { pkc, node };
 }
 

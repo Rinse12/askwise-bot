@@ -10,11 +10,11 @@ export interface MentionableComment {
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Matches `@askwise`, `@askwise.bso`, `askwise.bso` and `u/askwise.bso`
-// (the .eth spelling of the name is accepted too). A bare `askwise` without @ is not a call.
+// A bare `askwise` without @ is not a call.
 export function createMentionRegex(botName: string): RegExp {
     const label = escapeRegex(botName.split(".")[0]);
-    const tld = "\\.(?:eth|bso)";
-    return new RegExp(`(?<![\\w@/.-])(?:@${label}(?:${tld})?|(?:u/)?${label}${tld})(?![\\w-]|\\.\\w)`, "i");
+    const fullName = escapeRegex(botName);
+    return new RegExp(`(?<![\\w@/.-])(?:@${label}|(?:@|u/)?${fullName})(?![\\w-]|\\.\\w)`, "i");
 }
 
 // Posts can call the bot in the title or the content, replies only have content.

@@ -12,11 +12,9 @@ export const nameRecords = new Map<string, string>();
 const mockResolver = {
     key: "e2e-mock-resolver",
     provider: "mock",
-    canResolve: () => true,
+    canResolve: ({ name }: { name: string }) => name.endsWith(".bso"),
     resolve: async ({ name }: { name: string }) => {
-        // .bso is the .eth name on ENS, so a record set under either spelling resolves both
-        const ethName = name.replace(/\.bso$/, ".eth");
-        const publicKey = nameRecords.get(ethName) ?? nameRecords.get(ethName.replace(/\.eth$/, ".bso"));
+        const publicKey = name.endsWith(".bso") ? nameRecords.get(name) : undefined;
         return publicKey ? { publicKey } : undefined;
     }
 };

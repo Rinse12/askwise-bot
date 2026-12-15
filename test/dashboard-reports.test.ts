@@ -4,7 +4,7 @@ import { BotDb } from "../src/db.js";
 const usage = (community: string, mentionCid: string, inputTokens: number, outputTokens: number, costUsd: number) => ({
     community,
     mentionCid,
-    author: "alice.eth",
+    author: "alice.bso",
     model: "claude-haiku-5-5",
     inputTokens,
     outputTokens,
@@ -21,9 +21,9 @@ describe("dashboard reports", () => {
     it("lists installed communities and ones that only had mentions, with their totals", () => {
         db.installCommunity("a.bso", "owner", null);
         db.installCommunity("idle.bso", "owner", null);
-        db.setMention("m1", "a.bso", "alice.eth", "replied", { replyCid: "r1" });
-        db.setMention("m2", "a.bso", "bob.eth", "failed", { reason: "boom" });
-        db.setMention("m3", "registry.bso", "carol.eth", "replied", { replyCid: "r3" });
+        db.setMention("m1", "a.bso", "alice.bso", "replied", { replyCid: "r1" });
+        db.setMention("m2", "a.bso", "bob.bso", "failed", { reason: "boom" });
+        db.setMention("m3", "registry.bso", "carol.bso", "replied", { replyCid: "r3" });
         db.recordUsage(usage("a.bso", "m1", 100, 50, 0.01));
         db.recordUsage(usage("a.bso", "m2", 40, 0, 0.002));
 
@@ -35,8 +35,8 @@ describe("dashboard reports", () => {
     });
 
     it("sums every LLM call of a mention, refusals and retries included", () => {
-        db.setMention("m1", "a.bso", "alice.eth", "replied", { replyCid: "r1", comment: { content: "@bot hi" } });
-        db.setMention("m2", "a.bso", "alice.eth", "skipped", { reason: "too old" });
+        db.setMention("m1", "a.bso", "alice.bso", "replied", { replyCid: "r1", comment: { content: "@bot hi" } });
+        db.setMention("m2", "a.bso", "alice.bso", "skipped", { reason: "too old" });
         db.recordUsage(usage("a.bso", "m1", 100, 5, 0.001));
         db.recordUsage(usage("a.bso", "m1", 100, 50, 0.01));
 
@@ -47,7 +47,7 @@ describe("dashboard reports", () => {
     });
 
     it("leaves out mentions and usage before the period", () => {
-        db.setMention("m1", "a.bso", "alice.eth", "replied");
+        db.setMention("m1", "a.bso", "alice.bso", "replied");
         db.recordUsage(usage("a.bso", "m1", 100, 50, 0.01));
         const future = Math.floor(Date.now() / 1000) + 60;
         expect(db.mentionReports(future, 10)).toEqual([]);

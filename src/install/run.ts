@@ -3,7 +3,7 @@ import { challengeChecksBot, challengeExemptsBot, removeBotExclude, setBotDecisi
 
 // The slice of a pkc instance the install needs, so it can be tested without a node
 export interface InstallPkc {
-    communities: string[];
+    communities: { address: string; publicKey: string }[];
     createCommunity(options: { address: string }): Promise<InstallCommunity>;
     getCommunity(options: { address: string }): Promise<{ address?: string; name?: string; publicKey?: string }>;
 }
@@ -57,13 +57,14 @@ export interface InstallReport {
     saved: boolean;
 }
 
-// The node lists each community it hosts under one identifier (e.g. its public key, even after it was given a
-// name), while the owner may type the other one; resolve the community to match either.
+// Prefer the hosted key. A .bso name can also resolve to a community listed only by key.
 async function findHostedAddress(pkc: InstallPkc, address: string): Promise<string | undefined> {
-    if (pkc.communities.includes(address)) return address;
+    const hosted = pkc.communities.find((entry) => entry.address === address || entry.publicKey === address);
+    if (hosted) return hosted.publicKey;
+    if (!address.endsWith(".bso")) return undefined;
     try {
-        const community = await pkc.getCommunity({ address });
-        return [community.publicKey, community.name, community.address].find((candidate) => candidate && pkc.communities.includes(candidate));
+        const { publicKey } = await pkc.getCommunity({ address });
+        return pkc.communities.find((entry) => entry.publicKey === publicKey)?.publicKey;
     } catch {
         return undefined;
     }
@@ -79,7 +80,7 @@ export async function runInstall(pkc: InstallPkc, options: InstallOptions): Prom
     if (!uninstall && !options.decide && !options.exemptAll) throw new Error("runInstall needs decide or exemptAll");
     const where = options.rpcLabel ? ` at ${options.rpcLabel}` : "";
     const hostedAddress = await findHostedAddress(pkc, address);
-    if (!hostedAddress) throw new Error(`${address} is not hosted by the node${where}. Hosted communities: ${pkc.communities.join(", ") || "none"}`);
+    if (!hostedAddress) throw new Error(`${address} is not hosted by the node${where}. Hosted communities: ${pkc.communities.map((entry) => entry.address).join(", ") || "none"}`);
 
     const community = await pkc.createCommunity({ address: hostedAddress });
     const settings = community.settings;
